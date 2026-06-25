@@ -1,0 +1,23 @@
+# Godot 4 editor cache and generated files
+.godot/
+
+# Android build output
+android/build/
+*.apk
+
+# Export presets (may contain signing credentials)
+export_presets.cfg
+
+# macOS
+.DS_Store
+._*
+.AppleDouble
+.LSOverride
+
+# JetBrains/VSCode
+.idea/
+.vscode/
+
+# Godot import metadata (can be regenerated; omit to keep repo clean)
+# Uncomment the next line if you prefer not to track .import files:
+# *.import

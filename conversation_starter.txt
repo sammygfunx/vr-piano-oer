@@ -1,0 +1,290 @@
+# conversation_starter.txt
+# VR Piano OER / MIT-Licensed Prototype
+# For use with Claude Code, Codex, or another coding agent
+
+## Role
+You are helping build an open-source Godot 4 VR/MR virtual piano prototype. The project should be free for students and educators, released under the MIT License. The first target device is Meta Quest 2 because that is the available test headset.
+
+## Project goal
+Build a basic playable virtual piano keyboard that a student can use in a VR headset with only an internet connection or a sideloaded build. The initial prototype should prioritize:
+1. A visible, spatially stable piano keyboard in VR/MR.
+2. Hand/controller interaction that can trigger notes.
+3. A clean architecture that later supports MIDI input, sight-reading exercises, and OER repertoire.
+4. Easy iteration in Godot, with the option to export native Quest APK first and WebXR later.
+
+## Important context
+The app is educational, not a commercial clone of PianoVision. A previous reference discussion noted that PianoVision-style table-surface playing is possible, but without tactile keys it has major limitations for classical pianists and should be framed as a beginner/visualization/MR exploration tool rather than a replacement for real piano technique. MIDI keyboard support will eventually be essential for serious musical use.
+
+The user:
+- Is an ECU piano pedagogy professor building an OER group piano coursepack.
+- Has completed a couple dozen Godot prototypes and is most comfortable in Godot.
+- Owns a Meta Quest 2 for testing.
+- Owns a Yamaha S90ES and Korg microKEY Air 25.
+- Has prior Godot MIDI code in other projects that may be recycled later.
+- Wants this to remain 100% free and MIT-licensed if possible.
+
+## Recommended technical direction
+Use Godot 4 with OpenXR.
+
+Prototype order:
+1. Native Quest APK first.
+   - This reduces unknowns compared with WebXR.
+   - It gives better access to OpenXR, Meta Quest hand tracking, passthrough/MR features, and performance profiling.
+2. WebXR second.
+   - WebXR is attractive for OER distribution because students can visit a link and enter VR.
+   - But it has more browser-specific limitations, especially around hand tracking, audio latency, MIDI input, and Quest Browser behavior.
+3. Desktop/non-VR fallback third or parallel.
+   - Useful for development and for students without headsets.
+
+## Key design principle
+Do not overbuild. The first milestone is not "PianoVision." The first milestone is: "I can put on Quest 2, see a keyboard, calibrate/place it, tap keys with hands/controllers, and hear correct notes with tolerable latency."
+
+## Suggested repository structure
+res://
+  project.godot
+  LICENSE
+  README.md
+  docs/
+    project_state.txt
+    dev_log.md
+    testing_checklist_quest2.md
+    architecture.md
+  scenes/
+    main.tscn
+    xr/
+      xr_origin.tscn
+      xr_startup.tscn
+    piano/
+      virtual_keyboard.tscn
+      piano_key.tscn
+    ui/
+      calibration_panel.tscn
+      debug_panel.tscn
+  scripts/
+    xr/
+      xr_boot.gd
+      hand_tracking_adapter.gd
+      controller_input_adapter.gd
+      passthrough_manager.gd
+    piano/
+      virtual_keyboard.gd
+      piano_key.gd
+      note_mapper.gd
+      synth_engine.gd
+    calibration/
+      keyboard_calibrator.gd
+      surface_anchor.gd
+    midi/
+      midi_input_manager.gd
+    exercises/
+      exercise_manager.gd
+      note_prompt.gd
+  addons/
+    # Godot OpenXR Vendors plugin, Godot XR Tools if used
+
+## End-of-session requirements (ALWAYS do these at end of each pass)
+At the end of every implementation pass, always:
+1. Update docs/dev_log.md with what was done, key decisions, and next steps.
+2. Update project_state.txt with current milestone status and next task.
+3. Run: git add . && git commit -m "<summary>" && git push
+
+## Milestone 0: Repo setup — DONE
+Tasks:
+- Create a Godot 4 project.
+- Add MIT LICENSE.
+- Add README with project purpose, non-commercial/OER orientation, and hardware target.
+- Add docs/testing_checklist_quest2.md.
+- Confirm project opens cleanly in the current stable Godot 4 version.
+- Add .gitignore appropriate for Godot.
+- Commit and push.
+
+Acceptance criteria:
+- Fresh clone opens in Godot without errors.
+- README explains the project in 1–2 paragraphs.
+- License file exists.
+- No generated junk files are committed.
+
+## Milestone 1: Non-XR desktop keyboard sandbox — DONE
+Purpose: Build the piano model and sound system before fighting XR.
+
+Tasks:
+- Generate a 3D keyboard with configurable number of keys. ✓ (25 keys)
+- White and black keys as separate interactable Area3D nodes. ✓
+- Each key knows its MIDI note number. ✓
+- Mouse-click/touch simulation for triggering keys. ✓
+- Simple synthesized tone playback (ADSR sine wave). ✓
+- Basic ADSR envelope to avoid clicks. ✓
+- Debug labels: key name, MIDI note. ✓
+- Modular NoteEventBus architecture. ✓
+
+Acceptance criteria:
+- Running on desktop, clicking a key plays the correct pitch. ✓
+- Visual feedback occurs when a key is pressed. ✓
+- Notes stop/release cleanly. ✓
+- Octave mapping is documented. ✓ (C3=48, C4=60, C5=72)
+- No XR required yet. ✓
+
+## Milestone 2: Quest/OpenXR bootstrap — NEXT
+Tasks:
+- Add OpenXR startup scene.
+- Configure Android export for Quest.
+- Add XR origin/camera.
+- Add basic controller ray or direct interaction.
+- Confirm project launches on Quest 2.
+- Add debug UI showing FPS and XR state.
+- Optional: add passthrough toggle if supported/configured.
+- Switch renderer to GL Compatibility.
+- Update docs, commit, push.
+
+Acceptance criteria:
+- APK installs and runs on Quest 2.
+- User sees a simple test scene and keyboard.
+- At least one input method can trigger a note.
+- Debug panel shows that XR initialized.
+
+## Milestone 3: VR keyboard interaction
+Tasks:
+- Let user trigger keys using controller rays first.
+- Add direct collision interaction with controller tips or hand proxy spheres.
+- Add key press depth animation.
+- Add velocity approximation from hand/controller downward speed if feasible.
+- Keep interaction forgiving: beginner-friendly, not physically exact.
+- Update docs, commit, push.
+
+Acceptance criteria:
+- Quest 2 user can play a simple melody slowly.
+- Visual key presses correspond to triggered notes.
+- False positives are not overwhelming.
+- Latency feels acceptable for exploration, even if not performance-grade.
+
+## Milestone 4: Hand tracking experiment
+Tasks:
+- Add hand tracking via Godot OpenXR / OpenXR Vendors plugin.
+- Track index fingertip position for each hand.
+- Trigger keys when fingertip crosses key press plane.
+- Add optional "tap debounce" and release threshold.
+- Add debug visualization for fingertip points.
+- Keep controller fallback working.
+- Update docs, commit, push.
+
+Acceptance criteria:
+- With hand tracking enabled, index-finger taps can trigger notes.
+- Controller fallback still works.
+- Debug view makes it clear when hands are tracked/lost.
+- Limitations are documented honestly.
+
+## Milestone 5: Calibration and placement
+Tasks:
+- Implement simple placement modes:
+  1. Floating keyboard in front of user.
+  2. Tabletop keyboard placed by user with controller or pinch.
+  3. Optional two-point calibration: left edge and right edge.
+- Save calibration settings locally.
+- Add reset/recenter option.
+- Update docs, commit, push.
+
+Acceptance criteria:
+- User can place keyboard on/near a desk or table.
+- Keyboard remains stable enough for testing.
+- User can reset placement if it drifts or feels wrong.
+
+## Milestone 6: MIDI input
+Tasks:
+- Add MIDI input manager abstraction.
+- Reuse prior Godot MIDI code where appropriate.
+- Desktop MIDI support first.
+- Then investigate Android/Quest USB-MIDI support.
+- Treat Bluetooth MIDI on Quest as experimental unless proven reliable.
+- Add visual mirroring: incoming MIDI note lights the corresponding virtual key.
+- Update docs, commit, push.
+
+Acceptance criteria:
+- On desktop, MIDI input from a keyboard triggers notes/visuals.
+- Architecture does not assume one input source.
+- MIDI support can coexist with hand/controller input.
+- Quest MIDI limitations are documented.
+
+## Milestone 7: OER exercise layer
+Tasks:
+- Add simple note prompts: single notes on staff or falling labels.
+- Add "play C-D-E-F-G" exercise.
+- Add configurable key range.
+- Add JSON exercise file format.
+- Add public-domain repertoire or user-authored OER snippets only.
+- Keep all included assets compatible with MIT or clearly documented permissive licensing.
+- Update docs, commit, push.
+
+Acceptance criteria:
+- One simple exercise can be loaded from JSON.
+- The app checks whether the correct note was played.
+- Exercise layer is optional and does not break free-play mode.
+
+## Architecture requirements
+Use small, testable scripts. Avoid giant monolithic scripts.
+
+Core abstractions:
+- Input source: hand, controller, MIDI, mouse/debug.
+- Note event: note_on(note_number, velocity, source), note_off(note_number, source).
+- Sound engine: receives note events and plays audio.
+- Visual keyboard: receives note events and animates keys.
+- Exercise manager: listens to note events and checks goals.
+- Calibration manager: handles placement and persistence.
+
+Do not hard-code everything into the key nodes.
+
+## Coding style
+- GDScript preferred unless there is a strong reason otherwise.
+- Use clear names.
+- Add comments for XR-specific quirks.
+- Avoid large dependencies.
+- Keep the first prototype simple and stable.
+- Commit frequently after each working milestone.
+
+## Testing checklist for each build
+- Does it run in desktop debug mode?
+- Does it run on Quest 2?
+- Does the keyboard appear at a comfortable scale?
+- Can I trigger a C major pentascale?
+- Are stuck notes avoided?
+- Is latency tolerable?
+- Is there an easy reset/recenter?
+- Are errors visible in logs?
+- Are limitations documented?
+
+## Claude Code task delegation style
+Use Claude Code for:
+- Multi-file refactors.
+- Creating scenes/scripts together.
+- Implementing one milestone at a time.
+- Writing docs and testing checklists.
+- Maintaining architecture.
+- Always updating docs and committing at end of each pass.
+
+Example prompt:
+"Read conversation_starter.txt and project_state.txt, then implement Milestone 2 only. Add OpenXR bootstrap, Android export config, controller input adapter, and debug UI. Update docs/dev_log.md and project_state.txt when done, then git add . && git commit && git push."
+
+## Codex task delegation style
+Use Codex for:
+- Focused code reviews.
+- Bug hunting.
+- Writing isolated scripts.
+- Checking Godot/GDScript API assumptions.
+- Creating unit-test-like debug scenes.
+- Comparing architecture options.
+
+Example prompt:
+"Review the current Godot project for architecture problems before we add XR. Look for monolithic scripts, hard-coded note mappings, stuck-note risks, audio latency issues, and missing abstractions. Suggest minimal patches, then implement only the safest patches."
+
+## Important risks / assumptions
+- A virtual keyboard on a flat surface will not provide tactile feedback and will not replace a real piano.
+- Quest 2 passthrough is lower quality than Quest 3/3S and may not be ideal for tabletop MR.
+- Hand tracking is useful but may be imprecise for fast or expressive playing.
+- Native Quest APK is likely the best first prototype path.
+- WebXR is still worth exploring later for OER accessibility.
+- MIDI keyboard support will likely be essential for serious pedagogy.
+
+## Definition of success for v0.1
+A student can put on a Quest 2, launch the app, see a virtual keyboard, play simple notes with controllers or hands, and understand the concept. The app is not yet expected to support serious piano technique, repertoire study, or expressive performance.
+
+## Definition of success for v0.2
+A student with a MIDI keyboard can connect it in at least one supported environment, play physical keys, and see/hear the virtual keyboard respond. The app begins to function as an OER-compatible piano visualization/sight-reading tool.

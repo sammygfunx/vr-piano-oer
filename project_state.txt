@@ -1,0 +1,64 @@
+# project_state.txt
+# VR Piano OER / MIT-Licensed Prototype
+# Last updated: 2026-06-25
+
+## Current status
+Milestones 0 and 1 complete. Repository is on GitHub (vr-piano-oer).
+Desktop 25-key piano sandbox is working.
+
+## Completed milestones
+
+### Milestone 0: Repository setup — DONE
+- Godot 4.4 project created.
+- MIT LICENSE.
+- README with OER framing and pedagogical limitations.
+- .gitignore for Godot 4.
+- docs/ folder: dev_log.md, testing_checklist_quest2.md, architecture.md.
+- Committed and pushed to GitHub.
+
+### Milestone 1: Desktop piano sandbox — DONE
+- 25-key keyboard (MIDI 48–72, C3–C5).
+- Keys generated programmatically as Area3D nodes.
+- Mouse-click triggers note_on / note_off via NoteEventBus autoload.
+- 8-voice polyphonic ADSR sine synthesizer (AudioStreamGenerator).
+- Visual key press animation (5mm depression + colour change).
+- Debug UI overlay shows current note name, MIDI number, velocity, source.
+- Key labels (note name + MIDI number) as Label3D billboards.
+- NoteEventBus architecture: input sources and consumers fully decoupled.
+
+## Active decisions
+- 25 keys (C3–C5) for the initial prototype.
+- Generated audio (sine + ADSR), not samples.
+- Forward Plus renderer for desktop; will switch to GL Compatibility for Quest 2.
+- Native Quest APK is the next build target.
+
+## Next milestone: Milestone 2 — Quest/OpenXR bootstrap
+Tasks:
+- Add scripts/xr/xr_boot.gd — OpenXR initialisation
+- Add scripts/xr/passthrough_manager.gd
+- Switch renderer to GL Compatibility in project settings
+- Configure Android export preset for Quest 2
+- Add XR origin + camera rig scene
+- Add basic controller input adapter (ray or direct collision)
+- Add debug panel showing FPS and XR state
+- Build and test APK on Quest 2
+
+## Architecture summary
+NoteEventBus (autoload) is the central event bus. Input sources call
+emit_note_on/off. Consumers (SynthEngine, VirtualKeyboard, future
+ExerciseManager) connect to the bus signals. See docs/architecture.md.
+
+## File structure
+scripts/piano/
+  note_event_bus.gd   — autoload singleton, signals
+  note_mapper.gd      — class_name NoteMapper, static helpers
+  synth_engine.gd     — 8-voice ADSR sine synth
+  virtual_keyboard.gd — 25-key keyboard generator + mouse input + animation
+scripts/
+  main.gd             — scene root, builds everything in _ready()
+scenes/
+  main.tscn           — minimal (1 node + main.gd)
+docs/
+  dev_log.md
+  testing_checklist_quest2.md
+  architecture.md
