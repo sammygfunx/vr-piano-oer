@@ -75,8 +75,8 @@ func _make_key(note: int, is_white: bool, white_idx: Dictionary) -> Area3D:
 		# Center black key between its neighbouring white keys
 		var left  := note - 1
 		var right := note + 1
-		var lx    := white_idx.get(left,  -1)
-		var rx    := white_idx.get(right, -1)
+		var lx: int = white_idx.get(left,  -1)
+		var rx: int = white_idx.get(right, -1)
 		var bx: float
 		if lx >= 0 and rx >= 0:
 			bx = (lx + rx) * WHITE_W * 0.5 + WHITE_W * 0.5

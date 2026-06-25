@@ -73,13 +73,13 @@ func _process(delta: float) -> void:
 		# Fill audio buffer for this voice
 		var pb: AudioStreamGeneratorPlayback = v.playback
 		var frames := pb.get_frames_available()
-		var amp     := v.amplitude * MASTER_AMP
-		var freq    := v.frequency
-		var phase   := v.phase
-		var pd      := freq / MIX_RATE
+		var amp:   float = v.amplitude * MASTER_AMP
+		var freq:  float = v.frequency
+		var phase: float = v.phase
+		var pd:    float = freq / MIX_RATE
 
 		for _i in frames:
-			var s := sinf(phase * TAU) * amp
+			var s: float = sin(phase * TAU) * amp
 			pb.push_frame(Vector2(s, s))
 			phase += pd
 

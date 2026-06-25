@@ -33,3 +33,11 @@
 - Quest 2 Milestone 2: add OpenXR scene, Android export config, Compatibility renderer switch, XR controller input adapter.
 
 ---
+
+## 2026-06-25 — Bug fixes (parse errors blocking Milestone 1 testing)
+
+### Fixed
+- `synth_engine.gd`: Added explicit `float` type annotations to `amp`, `freq`, `phase`, `pd` (Dictionary values inferred as Variant). Replaced `sinf()` (not a GDScript 4 built-in) with `sin()`.
+- `virtual_keyboard.gd`: Added explicit `int` type annotations to `lx`, `rx` (Dictionary `.get()` returns Variant, triggering warning-as-error).
+
+---
